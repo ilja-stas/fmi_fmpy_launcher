@@ -1,0 +1,70 @@
+name: Release
+
+# A merged pull request is a push to main: test, then publish to the VS Code Marketplace if the version in
+# package.json is not published yet (the Marketplace rejects a version twice, so merges without a version bump
+# just skip publishing).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tag and GitHub release
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check whether this version is already published
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          id=$(node -p "const p = require('./package.json'); p.publisher + '.' + p.name")
+          published=$(npx --yes @vscode/vsce show "$id" --json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).versions.map(v=>v.version).join(' '))}catch{console.log('')}})")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ " $published " == *" $version "* ]]; then
+            echo "::notice::$id $version is already in the Marketplace; bump the version in package.json to publish"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package
+        if: steps.version.outputs.publish == 'true'
+        run: npx --yes @vscode/vsce package --out fmi-fmpy-launcher-${{ steps.version.outputs.version }}.vsix
+
+      - name: Publish to the VS Code Marketplace
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "::error::Repository secret VSCE_PAT is missing (Azure DevOps token with scope Marketplace > Manage)"
+            exit 1
+          fi
+          npx --yes @vscode/vsce publish --packagePath fmi-fmpy-launcher-${{ steps.version.outputs.version }}.vsix
+
+      - name: Tag and GitHub release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" fmi-fmpy-launcher-${{ steps.version.outputs.version }}.vsix \
+            --target "$GITHUB_SHA" --title "v${{ steps.version.outputs.version }}" --generate-notes

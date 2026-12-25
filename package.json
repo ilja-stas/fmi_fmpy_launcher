@@ -1,0 +1,118 @@
+{
+  "name": "fmi-fmpy-launcher",
+  "displayName": "FMI FMPy Launcher",
+  "description": "Unofficial launcher for FMPy: double-click an FMU to open it in the FMPy GUI, right-click to open the FMPy web app in the browser. Uses the Python (venv or global) that has FMPy.",
+  "version": "0.1.0",
+  "publisher": "ilja-stas",
+  "license": "BSD-2-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ilja-stas/fmi_fmpy_launcher.git"
+  },
+  "keywords": [
+    "fmu",
+    "fmi",
+    "fmpy",
+    "simulation"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./build/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "fmpyLauncher.launcher",
+        "displayName": "FMPy",
+        "selector": [
+          {
+            "filenamePattern": "*.fmu"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "fmpyLauncher.openGui",
+        "title": "Open in FMPy GUI",
+        "category": "FMI FMPy Launcher"
+      },
+      {
+        "command": "fmpyLauncher.openWebApp",
+        "title": "Open in FMPy Web App (Browser)",
+        "category": "FMI FMPy Launcher"
+      },
+      {
+        "command": "fmpyLauncher.setPythonEnvironment",
+        "title": "Set Python Environment",
+        "category": "FMI FMPy Launcher"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "fmpyLauncher.openGui",
+          "when": "resourceExtname == .fmu",
+          "group": "navigation@50"
+        },
+        {
+          "command": "fmpyLauncher.openWebApp",
+          "when": "resourceExtname == .fmu",
+          "group": "navigation@51"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "fmpyLauncher.openGui",
+          "when": "resourceExtname == .fmu"
+        },
+        {
+          "command": "fmpyLauncher.openWebApp",
+          "when": "resourceExtname == .fmu"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "fmpyLauncher.openGui",
+          "when": "resourceExtname == .fmu"
+        },
+        {
+          "command": "fmpyLauncher.openWebApp",
+          "when": "resourceExtname == .fmu"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "FMI FMPy Launcher",
+      "properties": {
+        "fmpyLauncher.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python with FMPy to use (set it with 'FMI FMPy Launcher: Set Python Environment'). Empty: search .venv/venv/env in the workspace folders, then python3/python on PATH, once when the extension starts; if nothing fits, also next to the FMU and in the folders above it."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --outfile=build/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "watch": "npm run build -- --watch",
+    "vscode:prepublish": "npm run build",
+    "pretest": "esbuild test/*.test.ts --bundle --outdir=out --format=cjs --platform=node --external:vscode",
+    "test": "node --test out/*.test.js",
+    "typecheck": "tsc --noEmit -p .",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.5.0"
+  }
+}
