@@ -2,8 +2,8 @@
   "name": "fmi-fmpy-launcher",
   "displayName": "FMI FMPy Launcher",
   "description": "Unofficial launcher for FMPy: double-click an FMU to open it in the FMPy GUI, right-click to open the FMPy web app in the browser. Uses the Python (venv or global) that has FMPy.",
-  "version": "0.1.0",
-  "publisher": "iljastase",
+  "version": "0.1.1",
+  "publisher": "iljstase",
   "license": "BSD-2-Clause",
   "repository": {
     "type": "git",

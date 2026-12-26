@@ -60,6 +60,6 @@ npm run package        # writes fmi-fmpy-launcher-<version>.vsix
 - **Merge to `main`:** `.github/workflows/release.yml` runs the tests again and, if the `version` in `package.json`
   is not in the Marketplace yet, publishes it, then creates the tag `v<version>` and a GitHub release with the vsix.
   Without a version bump nothing is published. So: bump `version` in the pull request that should be released.
-- **One-time setup:** create the publisher `iljastase` (the `publisher` in `package.json`) at <https://marketplace.visualstudio.com/manage>, create an
+- **One-time setup:** create the publisher `iljstase` (the `publisher` in `package.json`) at <https://marketplace.visualstudio.com/manage>, create an
   Azure DevOps personal access token (organization *All accessible organizations*, scope *Marketplace → Manage*) and
   store it as the repository secret `VSCE_PAT`.
